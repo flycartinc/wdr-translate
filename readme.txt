@@ -78,7 +78,4 @@ No. It needs Discount Rules 3.0 running in v3 mode; in v2 mode it does nothing a
 * Runs only when Discount Rules v3 runs (past its minimum requirements, never in v2 mode).
 * Requires WordPress 7.1, PHP 8.1, WooCommerce 11.3 and Discount Rules 3.0.
 * Improved dependency checks with admin notices (PHP, WordPress, WooCommerce, Discount Rules v3).
-* Plugin no longer removes other plugins' admin notices.
 * Hardened and de-duplicated dynamic string extraction.
-* Reworked settings screen with toast notifications.
-* Activation/deactivation/uninstall handled by a dedicated lifecycle class.
