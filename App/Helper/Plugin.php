@@ -109,30 +109,15 @@ class Plugin {
 	/**
 	 * Whether Woo Discount Rules is actually running in v3 (Core) mode.
 	 *
-	 * WDR_PLUGIN_VERSION alone isn't enough: a site can have v3.x installed but be
-	 * runtime-switched back to embedded v2 mode via is_wdr_load_v2() (see
-	 * woo-discount-rules/v2/migration.php). This addon only targets v3 Core's filters, so it
-	 * must stay inactive whenever v2 mode is in effect.
+	 * v3 fires `wdr_after_init` at the end of its Route::init(), which runs only past v3's
+	 * minimum-requirement gate and its own dependency check, and never in v2 mode. A defined
+	 * WDR_PLUGIN_VERSION is not enough: below the minimum it is defined while v3 stays off.
+	 * Read on `init` or later (every plugin file has loaded by then).
 	 *
 	 * @return bool
 	 */
 	public static function isWdrV3Active(): bool {
-		if ( function_exists( 'is_wdr_load_v2' ) && is_wdr_load_v2() ) {
-			return false;
-		}
-		if ( ! defined( 'WDR_PLUGIN_VERSION' ) ) {
-			return false;
-		}
-
-		// Strip any pre-release/build suffix (e.g. "3.0.0-RC2", "3.0.0-beta1", "3.0.0+build")
-		// before comparing - version_compare() otherwise ranks a pre-release below its plain
-		// release (3.0.0-RC2 < 3.0.0), which would wrongly reject every v3 RC/beta build.
-		$version = preg_replace( '/[-+].*$/', '', WDR_PLUGIN_VERSION );
-		if ( ! version_compare( $version, '3.0.0', '>=' ) ) {
-			return false;
-		}
-
-		return class_exists( '\WDR\Core\Helpers\Plugin' );
+		return did_action( 'wdr_after_init' ) > 0;
 	}
 
 	/**
